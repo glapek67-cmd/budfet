@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budżet Rodzinny</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Budżet Rodzinny</h1>
+
+    <div class="container">
+        <!-- Sekcja Kont -->
+        <div id="accounts-section">
+            <h2>Konta</h2>
+            <ul id="accounts-list"></ul>
+            <form id="add-account-form">
+                <h3>Dodaj nowe konto</h3>
+                <input type="text" id="account-name" placeholder="Nazwa konta" required>
+                <input type="number" id="account-balance" placeholder="Saldo początkowe" required>
+                <select id="account-currency" required>
+                    <option value="PLN">PLN</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CZK">CZK</option>
+                </select>
+                <button type="submit">Dodaj konto</button>
+            </form>
+        </div>
+
+        <!-- Sekcja Kart -->
+        <div id="cards-section">
+            <h2>Karty</h2>
+            <ul id="cards-list"></ul>
+            <form id="add-card-form">
+                <h3>Dodaj nową kartę</h3>
+                <input type="text" id="card-name" placeholder="Nazwa karty" required>
+                <select id="card-account" required></select>
+                <button type="submit">Dodaj kartę</button>
+            </form>
+        </div>
+
+        <!-- Sekcja Kredytów -->
+        <div id="credits-section">
+            <h2>Kredyty</h2>
+            <ul id="credits-list"></ul>
+            <form id="add-credit-form">
+                <h3>Dodaj nowy kredyt</h3>
+                <input type="text" id="credit-name" placeholder="Nazwa kredytu" required>
+                <input type="number" id="credit-amount" placeholder="Kwota kredytu" required>
+                <select id="credit-currency" required>
+                    <option value="PLN">PLN</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CZK">CZK</option>
+                </select>
+                <button type="submit">Dodaj kredyt</button>
+            </form>
+        </div>
+
+        <!-- Sekcja Kategorii -->
+        <div id="categories-section">
+            <h2>Kategorie</h2>
+            <ul id="categories-list"></ul>
+            <form id="add-category-form">
+                <h3>Dodaj nową kategorię</h3>
+                <input type="text" id="category-name" placeholder="Nazwa kategorii" required>
+                <button type="submit">Dodaj kategorię</button>
+            </form>
+        </div>
+
+        <!-- Sekcja Transakcji -->
+        <div id="transactions-section">
+            <h2>Transakcje</h2>
+            <form id="add-transaction-form">
+                <h3>Dodaj nową transakcję</h3>
+                <select id="transaction-type" required>
+                    <option value="income">Wpływ</option>
+                    <option value="expense">Wydatek</option>
+                    <option value="transfer">Przelew wewnętrzny</option>
+                </select>
+                <input type="number" id="transaction-amount" placeholder="Kwota" required>
+                <select id="transaction-currency" required>
+                    <option value="PLN">PLN</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CZK">CZK</option>
+                </select>
+                <select id="transaction-account" required></select>
+                <div id="transfer-to-account-section" style="display: none;">
+                    <label for="transaction-to-account">Na konto:</label>
+                    <select id="transaction-to-account"></select>
+                </div>
+                <select id="transaction-category"></select>
+                <input type="text" id="transaction-description" placeholder="Opis">
+                <button type="submit">Dodaj transakcję</button>
+            </form>
+
+            <h3>Lista transakcji</h3>
+            <table id="transactions-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Typ</th>
+                        <th>Opis</th>
+                        <th>Kwota</th>
+                        <th>Konto</th>
+                        <th>Kategoria</th>
+                        <th>Akcje</th>
+                    </tr>
+                </thead>
+                <tbody id="transactions-list"></tbody>
+            </table>
+        </div>
+
+        <!-- Sekcja Importu/Eksportu -->
+        <div id="import-export-section">
+            <h2>Import / Eksport</h2>
+            <button id="export-data">Eksportuj dane</button>
+            <input type="file" id="import-data" accept=".json">
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
