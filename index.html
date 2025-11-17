@@ -1,9 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Budżet Rodzinny</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,24 +15,25 @@
 
     <div class="container">
         <!-- Sekcja Kont -->
-        <div id="accounts-section">
+        <div id="accounts-section" class="card">
             <h2>Konta</h2>
             <ul id="accounts-list"></ul>
             <form id="add-account-form">
                 <h3>Dodaj nowe konto</h3>
                 <input type="text" id="account-name" placeholder="Nazwa konta" required>
-                <input type="number" id="account-balance" placeholder="Saldo początkowe" required>
+                <input type="number" id="account-balance" placeholder="Saldo początkowe" step="0.01" required>
                 <select id="account-currency" required>
                     <option value="PLN">PLN</option>
                     <option value="EUR">EUR</option>
-                    <option value="CZK">CZK</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
                 </select>
                 <button type="submit">Dodaj konto</button>
             </form>
         </div>
 
         <!-- Sekcja Kart -->
-        <div id="cards-section">
+        <div id="cards-section" class="card">
             <h2>Karty</h2>
             <ul id="cards-list"></ul>
             <form id="add-card-form">
@@ -40,24 +45,25 @@
         </div>
 
         <!-- Sekcja Kredytów -->
-        <div id="credits-section">
+        <div id="credits-section" class="card">
             <h2>Kredyty</h2>
             <ul id="credits-list"></ul>
             <form id="add-credit-form">
                 <h3>Dodaj nowy kredyt</h3>
                 <input type="text" id="credit-name" placeholder="Nazwa kredytu" required>
-                <input type="number" id="credit-amount" placeholder="Kwota kredytu" required>
+                <input type="number" id="credit-amount" placeholder="Kwota kredytu" step="0.01" required>
                 <select id="credit-currency" required>
                     <option value="PLN">PLN</option>
                     <option value="EUR">EUR</option>
-                    <option value="CZK">CZK</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
                 </select>
                 <button type="submit">Dodaj kredyt</button>
             </form>
         </div>
 
         <!-- Sekcja Kategorii -->
-        <div id="categories-section">
+        <div id="categories-section" class="card">
             <h2>Kategorie</h2>
             <ul id="categories-list"></ul>
             <form id="add-category-form">
@@ -68,7 +74,7 @@
         </div>
 
         <!-- Sekcja Transakcji -->
-        <div id="transactions-section">
+        <div id="transactions-section" class="card">
             <h2>Transakcje</h2>
             <form id="add-transaction-form">
                 <h3>Dodaj nową transakcję</h3>
@@ -77,11 +83,12 @@
                     <option value="expense">Wydatek</option>
                     <option value="transfer">Przelew wewnętrzny</option>
                 </select>
-                <input type="number" id="transaction-amount" placeholder="Kwota" required>
+                <input type="number" id="transaction-amount" placeholder="Kwota" step="0.01" required>
                 <select id="transaction-currency" required>
                     <option value="PLN">PLN</option>
                     <option value="EUR">EUR</option>
-                    <option value="CZK">CZK</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
                 </select>
                 <select id="transaction-account" required></select>
                 <div id="transfer-to-account-section" style="display: none;">
@@ -111,7 +118,7 @@
         </div>
 
         <!-- Sekcja Importu/Eksportu -->
-        <div id="import-export-section">
+        <div id="import-export-section" class="card">
             <h2>Import / Eksport</h2>
             <button id="export-data">Eksportuj dane</button>
             <input type="file" id="import-data" accept=".json">

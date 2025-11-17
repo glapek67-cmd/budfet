@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
         credits: [],
         categories: [],
         transactions: [],
+        editing: null, // { type: 'account' | 'card' | 'credit' | 'category' | 'transaction', id: number }
     };
 
     // --- Data Persistence ---
@@ -52,7 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function loadData() {
         const data = JSON.parse(localStorage.getItem('budgetData'));
         if (data) {
-            state = data;
+            // Merge loaded data with initial state to ensure all keys exist, especially `editing`
+            state = { ...state, ...data };
         }
     }
 
@@ -70,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
         accountsList.innerHTML = '';
         state.accounts.forEach(account => {
             const li = document.createElement('li');
-            li.innerHTML = `${account.name} - ${account.balance.toFixed(2)} ${account.currency} <button class="delete-account" data-id="${account.id}">Usuń</button>`;
+            li.innerHTML = `<span>${account.name} - <b>${account.balance.toFixed(2)} ${account.currency}</b></span> <div class="actions"><button class="edit-account" data-id="${account.id}">Edytuj</button> <button class="delete-account delete-button" data-id="${account.id}">Usuń</button></div>`;
             accountsList.appendChild(li);
         });
     }
@@ -80,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.cards.forEach(card => {
             const account = state.accounts.find(a => a.id === card.accountId);
             const li = document.createElement('li');
-            li.innerHTML = `${card.name} (Konto: ${account ? account.name : 'Brak'}) <button class="delete-card" data-id="${card.id}">Usuń</button>`;
+            li.innerHTML = `<span>${card.name} (Konto: ${account ? account.name : 'Brak'})</span> <div class="actions"><button class="edit-card" data-id="${card.id}">Edytuj</button> <button class="delete-card delete-button" data-id="${card.id}">Usuń</button></div>`;
             cardsList.appendChild(li);
         });
     }
@@ -89,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
         creditsList.innerHTML = '';
         state.credits.forEach(credit => {
             const li = document.createElement('li');
-            li.innerHTML = `${credit.name} - ${credit.amount.toFixed(2)} ${credit.currency} <button class="delete-credit" data-id="${credit.id}">Usuń</button>`;
+            li.innerHTML = `<span>${credit.name} - <b>${credit.amount.toFixed(2)} ${credit.currency}</b></span> <div class="actions"><button class="edit-credit" data-id="${credit.id}">Edytuj</button> <button class="delete-credit delete-button" data-id="${credit.id}">Usuń</button></div>`;
             creditsList.appendChild(li);
         });
     }
@@ -100,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.categories.forEach(category => {
             // Render list
             const li = document.createElement('li');
-            li.innerHTML = `${category.name} <button class="delete-category" data-id="${category.id}">Usuń</button>`;
+            li.innerHTML = `<span>${category.name}</span> <div class="actions"><button class="edit-category" data-id="${category.id}">Edytuj</button> <button class="delete-category delete-button" data-id="${category.id}">Usuń</button></div>`;
             categoriesList.appendChild(li);
             // Render options for transaction form
             const option = document.createElement('option');
@@ -120,13 +122,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${new Date(tx.id).toLocaleDateString()}</td>
                 <td>${tx.type}</td>
                 <td>${tx.description}</td>
-                <td>${tx.amount.toFixed(2)} ${tx.currency}</td>
+                <td><b>${tx.amount.toFixed(2)} ${tx.currency}</b></td>
                 <td>${account ? account.name : 'Brak'}</td>
                 <td>${category ? category.name : 'Brak'}</td>
-                <td>
+                <td class="actions">
                     <button class="edit-tx" data-id="${tx.id}">Edytuj</button>
                     <button class="duplicate-tx" data-id="${tx.id}">Duplikuj</button>
-                    <button class="delete-tx" data-id="${tx.id}">Usuń</button>
+                    <button class="delete-tx delete-button" data-id="${tx.id}">Usuń</button>
                 </td>
             `;
             transactionsList.appendChild(row);
@@ -140,6 +142,88 @@ document.addEventListener('DOMContentLoaded', () => {
         transactionToAccountSelect.innerHTML = options;
     }
 
+    // --- Cancel Edit ---
+    function cancelEdit() {
+        state.editing = null;
+
+        addAccountForm.reset();
+        addAccountForm.querySelector('button').textContent = 'Dodaj konto';
+        addCardForm.reset();
+        addCardForm.querySelector('button').textContent = 'Dodaj kartę';
+        addCreditForm.reset();
+        addCreditForm.querySelector('button').textContent = 'Dodaj kredyt';
+        addCategoryForm.reset();
+        addCategoryForm.querySelector('button').textContent = 'Dodaj kategorię';
+        addTransactionForm.reset();
+        addTransactionForm.querySelector('button[type="submit"]').textContent = 'Dodaj transakcję';
+        transactionToAccountSection.style.display = 'none';
+    }
+
+
+    // --- Start Editing Functions ---
+    function startEditAccount(id) {
+        const account = state.accounts.find(a => a.id === id);
+        if (!account) return;
+
+        state.editing = { type: 'account', id };
+        accountNameInput.value = account.name;
+        accountBalanceInput.value = account.balance;
+        accountCurrencyInput.value = account.currency;
+        addAccountForm.querySelector('button').textContent = 'Zapisz zmiany';
+    }
+
+    function startEditCard(id) {
+        const card = state.cards.find(c => c.id === id);
+        if (!card) return;
+
+        state.editing = { type: 'card', id };
+        cardNameInput.value = card.name;
+        cardAccountSelect.value = card.accountId;
+        addCardForm.querySelector('button').textContent = 'Zapisz zmiany';
+    }
+
+    function startEditCredit(id) {
+        const credit = state.credits.find(c => c.id === id);
+        if (!credit) return;
+
+        state.editing = { type: 'credit', id };
+        creditNameInput.value = credit.name;
+        creditAmountInput.value = credit.amount;
+        creditCurrencyInput.value = credit.currency;
+        addCreditForm.querySelector('button').textContent = 'Zapisz zmiany';
+    }
+
+    function startEditCategory(id) {
+        const category = state.categories.find(c => c.id === id);
+        if (!category) return;
+
+        state.editing = { type: 'category', id };
+        categoryNameInput.value = category.name;
+        addCategoryForm.querySelector('button').textContent = 'Zapisz zmiany';
+    }
+
+    function startEditTransaction(id) {
+        const tx = state.transactions.find(t => t.id === id);
+        if (!tx) return;
+
+        state.editing = { type: 'transaction', id };
+
+        transactionTypeSelect.value = tx.type;
+        transactionAmountInput.value = tx.amount;
+        transactionCurrencySelect.value = tx.currency;
+        transactionAccountSelect.value = tx.accountId;
+        transactionCategorySelect.value = tx.categoryId;
+        transactionDescriptionInput.value = tx.description;
+        if (tx.type === 'transfer') {
+            transactionToAccountSection.style.display = 'block';
+            transactionToAccountSelect.value = tx.toAccountId;
+        } else {
+            transactionToAccountSection.style.display = 'none';
+        }
+
+        addTransactionForm.querySelector('button[type="submit"]').textContent = 'Zapisz zmiany';
+    }
+
 
     // --- Event Handlers ---
     addAccountForm.addEventListener('submit', (e) => {
@@ -147,24 +231,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const name = accountNameInput.value;
         const balance = parseFloat(accountBalanceInput.value);
         const currency = accountCurrencyInput.value;
-        if (name && !isNaN(balance)) {
+        if (!name || isNaN(balance)) return;
+
+        if (state.editing && state.editing.type === 'account') {
+            // Update existing account
+            const account = state.accounts.find(a => a.id === state.editing.id);
+            if (account) {
+                account.name = name;
+                account.balance = balance;
+                account.currency = currency;
+            }
+        } else {
+            // Add new account
             state.accounts.push({ id: Date.now(), name, balance, currency });
-            saveData();
-            render();
-            addAccountForm.reset();
         }
+
+        saveData();
+        render();
+        cancelEdit();
     });
 
     addCardForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = cardNameInput.value;
         const accountId = parseInt(cardAccountSelect.value);
-        if (name && accountId) {
+        if (!name || !accountId) return;
+
+        if (state.editing && state.editing.type === 'card') {
+            const card = state.cards.find(c => c.id === state.editing.id);
+            if (card) {
+                card.name = name;
+                card.accountId = accountId;
+            }
+        } else {
             state.cards.push({ id: Date.now(), name, accountId });
-            saveData();
-            render();
-            addCardForm.reset();
         }
+
+        saveData();
+        render();
+        cancelEdit();
     });
 
     addCreditForm.addEventListener('submit', (e) => {
@@ -172,23 +277,41 @@ document.addEventListener('DOMContentLoaded', () => {
         const name = creditNameInput.value;
         const amount = parseFloat(creditAmountInput.value);
         const currency = creditCurrencyInput.value;
-        if (name && !isNaN(amount)) {
+        if (!name || isNaN(amount)) return;
+
+        if (state.editing && state.editing.type === 'credit') {
+            const credit = state.credits.find(c => c.id === state.editing.id);
+            if (credit) {
+                credit.name = name;
+                credit.amount = amount;
+                credit.currency = currency;
+            }
+        } else {
             state.credits.push({ id: Date.now(), name, amount, currency });
-            saveData();
-            render();
-            addCreditForm.reset();
         }
+
+        saveData();
+        render();
+        cancelEdit();
     });
 
     addCategoryForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = categoryNameInput.value;
-        if (name) {
+        if (!name) return;
+
+        if (state.editing && state.editing.type === 'category') {
+            const category = state.categories.find(c => c.id === state.editing.id);
+            if (category) {
+                category.name = name;
+            }
+        } else {
             state.categories.push({ id: Date.now(), name });
-            saveData();
-            render();
-            addCategoryForm.reset();
         }
+
+        saveData();
+        render();
+        cancelEdit();
     });
 
     transactionTypeSelect.addEventListener('change', () => {
@@ -207,42 +330,75 @@ document.addEventListener('DOMContentLoaded', () => {
         const accountId = parseInt(transactionAccountSelect.value);
         const categoryId = parseInt(transactionCategorySelect.value);
         const description = transactionDescriptionInput.value;
+        const toAccountId = parseInt(transactionToAccountSelect.value);
 
         if (isNaN(amount) || !accountId) return;
 
-        const transaction = {
-            id: Date.now(),
-            type,
-            amount,
-            currency,
-            accountId,
-            categoryId,
-            description,
-        };
+        if (state.editing && state.editing.type === 'transaction') {
+            // --- Update existing transaction ---
+            const tx = state.transactions.find(t => t.id === state.editing.id);
+            if (!tx) return cancelEdit();
 
-        const account = state.accounts.find(a => a.id === accountId);
-        if (!account) return;
+            // 1. Revert old transaction's effect on balance
+            const oldAccount = state.accounts.find(a => a.id === tx.accountId);
+            if(oldAccount) {
+                if (tx.type === 'income') oldAccount.balance -= tx.amount;
+                else if (tx.type === 'expense') oldAccount.balance += tx.amount;
+                else if (tx.type === 'transfer') {
+                    const oldToAccount = state.accounts.find(a => a.id === tx.toAccountId);
+                    oldAccount.balance += tx.amount;
+                    if(oldToAccount) oldToAccount.balance -= tx.amount;
+                }
+            }
 
-        if (type === 'income') {
-            account.balance += amount;
-        } else if (type === 'expense') {
-            account.balance -= amount;
-        } else if (type === 'transfer') {
-            const toAccountId = parseInt(transactionToAccountSelect.value);
-            const toAccount = state.accounts.find(a => a.id === toAccountId);
-            if (!toAccount || toAccountId === accountId) return;
-            // For simplicity, we assume transfer is in the 'from' account's currency.
-            // Real-world scenario would require currency conversion.
-            account.balance -= amount;
-            toAccount.balance += amount;
-            transaction.toAccountId = toAccountId;
+            // 2. Apply new transaction's effect on balance
+            const newAccount = state.accounts.find(a => a.id === accountId);
+            if(newAccount) {
+                if (type === 'income') newAccount.balance += amount;
+                else if (type === 'expense') newAccount.balance -= amount;
+                else if (type === 'transfer') {
+                    const newToAccount = state.accounts.find(a => a.id === toAccountId);
+                    if (!newToAccount || toAccountId === accountId) return cancelEdit(); // Invalid transfer
+                    newAccount.balance -= amount;
+                    newToAccount.balance += amount;
+                    tx.toAccountId = toAccountId;
+                }
+            }
+
+            // 3. Update transaction data
+            tx.type = type;
+            tx.amount = amount;
+            tx.currency = currency;
+            tx.accountId = accountId;
+            tx.categoryId = categoryId;
+            tx.description = description;
+
+        } else {
+            // --- Add new transaction ---
+            const transaction = {
+                id: Date.now(), type, amount, currency, accountId, categoryId, description,
+            };
+
+            const account = state.accounts.find(a => a.id === accountId);
+            if (!account) return;
+
+            if (type === 'income') {
+                account.balance += amount;
+            } else if (type === 'expense') {
+                account.balance -= amount;
+            } else if (type === 'transfer') {
+                const toAccount = state.accounts.find(a => a.id === toAccountId);
+                if (!toAccount || toAccountId === accountId) return;
+                account.balance -= amount;
+                toAccount.balance += amount;
+                transaction.toAccountId = toAccountId;
+            }
+            state.transactions.push(transaction);
         }
 
-        state.transactions.push(transaction);
         saveData();
         render();
-        addTransactionForm.reset();
-        transactionToAccountSection.style.display = 'none';
+        cancelEdit();
     });
 
     // --- Deletion and modification handlers (event delegation) ---
@@ -250,7 +406,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const id = parseInt(e.target.dataset.id);
         let actionTaken = false;
 
-        if (e.target.classList.contains('delete-account')) {
+        if (e.target.classList.contains('edit-account')) {
+            startEditAccount(id);
+        } else if (e.target.classList.contains('edit-card')) {
+            startEditCard(id);
+        } else if (e.target.classList.contains('edit-credit')) {
+            startEditCredit(id);
+        } else if (e.target.classList.contains('edit-category')) {
+            startEditCategory(id);
+        } else if (e.target.classList.contains('edit-tx')) {
+            startEditTransaction(id);
+        } else if (e.target.classList.contains('delete-account')) {
             state.accounts = state.accounts.filter(acc => acc.id !== id);
             actionTaken = true;
         } else if (e.target.classList.contains('delete-card')) {
@@ -295,39 +461,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     transactionToAccountSection.style.display = 'block';
                     transactionToAccountSelect.value = newTxData.toAccountId;
                 }
-            }
-        } else if (e.target.classList.contains('edit-tx')) {
-            const txToEdit = state.transactions.find(tx => tx.id === id);
-            if (txToEdit) {
-                // Revert balance
-                const account = state.accounts.find(a => a.id === txToEdit.accountId);
-                if (account) {
-                    if (txToEdit.type === 'income') {
-                        account.balance -= txToEdit.amount;
-                    } else if (txToEdit.type === 'expense') {
-                        account.balance += txToEdit.amount;
-                    } else if (txToEdit.type === 'transfer') {
-                        const toAccount = state.accounts.find(a => a.id === txToEdit.toAccountId);
-                        account.balance += txToEdit.amount;
-                        if (toAccount) toAccount.balance -= txToEdit.amount;
-                    }
-                }
-
-                // Populate form
-                transactionTypeSelect.value = txToEdit.type;
-                transactionAmountInput.value = txToEdit.amount;
-                transactionCurrencySelect.value = txToEdit.currency;
-                transactionAccountSelect.value = txToEdit.accountId;
-                transactionCategorySelect.value = txToEdit.categoryId;
-                transactionDescriptionInput.value = txToEdit.description;
-                if (txToEdit.type === 'transfer') {
-                    transactionToAccountSection.style.display = 'block';
-                    transactionToAccountSelect.value = txToEdit.toAccountId;
-                }
-
-                // Remove old transaction
-                state.transactions = state.transactions.filter(tx => tx.id !== id);
-                actionTaken = true;
             }
         }
 

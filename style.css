@@ -1,117 +1,197 @@
+
+:root {
+    --primary-color: #3a86ff;
+    --secondary-color: #ffbe0b;
+    --background-color: #f8f9fa;
+    --surface-color: #ffffff;
+    --text-color: #212529;
+    --muted-text-color: #6c757d;
+    --border-color: #dee2e6;
+    --danger-color: #dc3545;
+    --success-color: #28a745;
+    --font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-family);
     line-height: 1.6;
-    background-color: #f4f4f4;
-    color: #333;
+    background-color: var(--background-color);
+    color: var(--text-color);
     margin: 0;
     padding: 0;
 }
 
 .container {
-    max-width: 1200px;
-    margin: 20px auto;
-    padding: 20px;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 2rem;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-}
-
-h1, h2, h3 {
-    color: #0056b3;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
 }
 
 h1 {
+    grid-column: 1 / -1;
     text-align: center;
-    margin-bottom: 20px;
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.card {
+    background-color: var(--surface-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
 }
 
 h2 {
-    border-bottom: 2px solid #0056b3;
-    padding-bottom: 10px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.75rem;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
 }
 
 ul {
     list-style-type: none;
     padding: 0;
+    margin: 0;
+    flex-grow: 1;
 }
 
 li {
-    background-color: #e9ecef;
-    padding: 10px;
-    margin-bottom: 5px;
-    border-radius: 4px;
+    background-color: var(--background-color);
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border: 1px solid var(--border-color);
+    font-size: 0.95rem;
+}
+
+li .actions button {
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
 }
 
 form {
-    background-color: #f8f9fa;
-    padding: 15px;
-    border-radius: 4px;
-    margin-top: 15px;
+    background-color: transparent;
+    padding: 0;
+    margin-top: auto;
+}
+
+h3 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--muted-text-color);
+    margin-top: 2rem;
+    margin-bottom: 1rem;
 }
 
 input[type="text"],
 input[type="number"],
 select {
     width: 100%;
-    padding: 8px;
-    margin-bottom: 10px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    box-sizing: border-box; /* Important for padding and width */
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-sizing: border-box;
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(58, 134, 255, 0.2);
 }
 
 button {
-    background-color: #007bff;
+    background-color: var(--primary-color);
     color: white;
-    padding: 10px 15px;
+    padding: 0.75rem 1.5rem;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     width: 100%;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
 }
 
 button:hover {
-    background-color: #0056b3;
+    background-color: #2a78ff;
+}
+
+button.delete-button {
+    background-color: var(--danger-color);
+}
+button.delete-button:hover {
+    background-color: #c82333;
+}
+
+#transactions-section,
+#import-export-section {
+    grid-column: 1 / -1;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 20px;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
 }
 
 th, td {
-    border: 1px solid #ddd;
-    padding: 8px;
+    border: 1px solid var(--border-color);
+    padding: 0.75rem 1rem;
     text-align: left;
 }
 
 th {
-    background-color: #007bff;
+    background-color: var(--primary-color);
     color: white;
+    font-weight: 600;
 }
+
+thead th:first-child { border-top-left-radius: 8px; }
+thead th:last-child { border-top-right-radius: 8px; }
+tbody tr:last-child td:first-child { border-bottom-left-radius: 8px; }
+tbody tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+
 
 tr:nth-child(even) {
-    background-color: #f2f2f2;
+    background-color: var(--background-color);
 }
 
-#transactions-section {
-    grid-column: 1 / -1; /* Span across all columns */
+td .actions button {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+    margin-right: 0.25rem;
+    width: auto;
 }
 
 #import-export-section {
-    grid-column: 1 / -1;
     text-align: center;
+    padding: 1.5rem;
 }
 
 #import-export-section button,
 #import-export-section input {
     width: auto;
-    margin: 10px;
+    margin: 0.5rem;
+}
+
+/* Add a wrapper div with class "card" to each section in index.html for this to work */
+#accounts-section, #cards-section, #credits-section, #categories-section {
+    /* styles applied by .card */
 }
