@@ -1,130 +1,253 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Budżet Rodzinny</title>
+    <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Budżet Rodzinny</h1>
-
-    <div class="container">
-        <!-- Sekcja Kont -->
-        <div id="accounts-section" class="card">
-            <h2>Konta</h2>
-            <ul id="accounts-list"></ul>
-            <form id="add-account-form">
-                <h3>Dodaj nowe konto</h3>
-                <input type="text" id="account-name" placeholder="Nazwa konta" required>
-                <input type="number" id="account-balance" placeholder="Saldo początkowe" step="0.01" required>
-                <select id="account-currency" required>
-                    <option value="PLN">PLN</option>
-                    <option value="EUR">EUR</option>
-                    <option value="USD">USD</option>
-                    <option value="GBP">GBP</option>
-                </select>
-                <button type="submit">Dodaj konto</button>
+    <!-- Ekran Logowania -->
+    <div id="login-screen" class="container" style="display: none;">
+        <div class="card">
+            <h2>Logowanie</h2>
+            <p>Zaloguj się, aby zsynchronizować dane.</p>
+            <form id="login-form">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Hasło" required>
+                <button type="submit">Zaloguj się</button>
             </form>
-        </div>
-
-        <!-- Sekcja Kart -->
-        <div id="cards-section" class="card">
-            <h2>Karty</h2>
-            <ul id="cards-list"></ul>
-            <form id="add-card-form">
-                <h3>Dodaj nową kartę</h3>
-                <input type="text" id="card-name" placeholder="Nazwa karty" required>
-                <select id="card-account" required></select>
-                <button type="submit">Dodaj kartę</button>
-            </form>
-        </div>
-
-        <!-- Sekcja Kredytów -->
-        <div id="credits-section" class="card">
-            <h2>Kredyty</h2>
-            <ul id="credits-list"></ul>
-            <form id="add-credit-form">
-                <h3>Dodaj nowy kredyt</h3>
-                <input type="text" id="credit-name" placeholder="Nazwa kredytu" required>
-                <input type="number" id="credit-amount" placeholder="Kwota kredytu" step="0.01" required>
-                <select id="credit-currency" required>
-                    <option value="PLN">PLN</option>
-                    <option value="EUR">EUR</option>
-                    <option value="USD">USD</option>
-                    <option value="GBP">GBP</option>
-                </select>
-                <button type="submit">Dodaj kredyt</button>
-            </form>
-        </div>
-
-        <!-- Sekcja Kategorii -->
-        <div id="categories-section" class="card">
-            <h2>Kategorie</h2>
-            <ul id="categories-list"></ul>
-            <form id="add-category-form">
-                <h3>Dodaj nową kategorię</h3>
-                <input type="text" id="category-name" placeholder="Nazwa kategorii" required>
-                <button type="submit">Dodaj kategorię</button>
-            </form>
-        </div>
-
-        <!-- Sekcja Transakcji -->
-        <div id="transactions-section" class="card">
-            <h2>Transakcje</h2>
-            <form id="add-transaction-form">
-                <h3>Dodaj nową transakcję</h3>
-                <select id="transaction-type" required>
-                    <option value="income">Wpływ</option>
-                    <option value="expense">Wydatek</option>
-                    <option value="transfer">Przelew wewnętrzny</option>
-                </select>
-                <input type="number" id="transaction-amount" placeholder="Kwota" step="0.01" required>
-                <select id="transaction-currency" required>
-                    <option value="PLN">PLN</option>
-                    <option value="EUR">EUR</option>
-                    <option value="USD">USD</option>
-                    <option value="GBP">GBP</option>
-                </select>
-                <select id="transaction-account" required></select>
-                <div id="transfer-to-account-section" style="display: none;">
-                    <label for="transaction-to-account">Na konto:</label>
-                    <select id="transaction-to-account"></select>
-                </div>
-                <select id="transaction-category"></select>
-                <input type="text" id="transaction-description" placeholder="Opis">
-                <button type="submit">Dodaj transakcję</button>
-            </form>
-
-            <h3>Lista transakcji</h3>
-            <table id="transactions-table">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Typ</th>
-                        <th>Opis</th>
-                        <th>Kwota</th>
-                        <th>Konto</th>
-                        <th>Kategoria</th>
-                        <th>Akcje</th>
-                    </tr>
-                </thead>
-                <tbody id="transactions-list"></tbody>
-            </table>
-        </div>
-
-        <!-- Sekcja Importu/Eksportu -->
-        <div id="import-export-section" class="card">
-            <h2>Import / Eksport</h2>
-            <button id="export-data">Eksportuj dane</button>
-            <input type="file" id="import-data" accept=".json">
+            <p id="login-error" style="color: red;"></p>
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <!-- Główna Aplikacja -->
+    <div id="app-container" style="display: none;">
+        <header>
+            <h1>Budżet Rodzinny</h1>
+            <nav>
+                <button class="nav-btn active" data-target="dashboard-view">Pulpit</button>
+                <button class="nav-btn" data-target="calendar-view">Kalendarz</button>
+                <button class="nav-btn" data-target="reports-view">Raporty</button>
+                <button class="nav-btn" data-target="search-view">Szukaj</button>
+                <button class="nav-btn" data-target="settings-view">Ustawienia</button>
+                <button id="logout-btn">Wyloguj</button>
+            </nav>
+        </header>
+
+        <div class="container">
+
+            <!-- WIDOK: PULPIT -->
+            <div id="dashboard-view" class="view-section active">
+
+                <div class="summary-cards">
+                     <div class="card summary">
+                        <h3>Bilans miesiąca</h3>
+                        <p id="monthly-balance">0.00 PLN</p>
+                    </div>
+                </div>
+
+                <!-- Sekcja Kont -->
+                <div id="accounts-section" class="card">
+                    <div class="card-header">
+                        <h2>Konta</h2>
+                        <button id="toggle-add-account" class="icon-btn">+</button>
+                    </div>
+                    <ul id="accounts-list"></ul>
+                    <form id="add-account-form" style="display: none;">
+                        <h3>Dodaj/Edytuj konto</h3>
+                        <input type="hidden" id="account-id">
+                        <input type="text" id="account-name" placeholder="Nazwa konta" required>
+                        <input type="number" id="account-balance" placeholder="Saldo początkowe" step="0.01" required>
+                        <select id="account-currency" required>
+                            <option value="PLN">PLN</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD">USD</option>
+                            <option value="GBP">GBP</option>
+                        </select>
+                        <div class="form-actions">
+                            <button type="submit">Zapisz</button>
+                            <button type="button" class="cancel-btn">Anuluj</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sekcja Transakcji -->
+                <div id="transactions-section" class="card">
+                    <div class="card-header">
+                        <h2>Dodaj Transakcję</h2>
+                    </div>
+                    <form id="add-transaction-form">
+                        <input type="hidden" id="transaction-id">
+                        <div class="form-row">
+                            <select id="transaction-type" required>
+                                <option value="expense">Wydatek</option>
+                                <option value="income">Wpływ</option>
+                                <option value="transfer">Przelew</option>
+                            </select>
+                            <input type="number" id="transaction-amount" placeholder="Kwota" step="0.01" required>
+                            <select id="transaction-currency" required>
+                                <option value="PLN">PLN</option>
+                                <option value="EUR">EUR</option>
+                                <option value="USD">USD</option>
+                                <option value="GBP">GBP</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <input type="date" id="transaction-date" required>
+                        </div>
+                        <div class="form-row">
+                            <select id="transaction-account" required></select>
+                            <div id="transfer-to-account-section" style="display: none;">
+                                <span>➡</span>
+                                <select id="transaction-to-account"></select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <select id="transaction-category"></select>
+                            <input type="text" id="transaction-contractor" placeholder="Kontrahent">
+                        </div>
+                        <input type="text" id="transaction-description" placeholder="Opis">
+                        <input type="text" id="transaction-tags" placeholder="Tagi (po przecinku)">
+                        <button type="submit">Dodaj transakcję</button>
+                        <button type="button" id="cancel-transaction-edit" style="display: none;">Anuluj edycję</button>
+                    </form>
+
+                    <h3>Ostatnie transakcje</h3>
+                    <div class="table-responsive">
+                        <table id="transactions-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Typ</th>
+                                    <th>Opis</th>
+                                    <th>Kwota</th>
+                                    <th>Konto</th>
+                                    <th>Kat/Kontr</th>
+                                    <th>Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WIDOK: KALENDARZ -->
+            <div id="calendar-view" class="view-section">
+                <div class="card">
+                    <div class="calendar-header">
+                        <button id="prev-month">&lt;</button>
+                        <h2 id="current-month-display"></h2>
+                        <button id="next-month">&gt;</button>
+                    </div>
+                    <div id="calendar-grid" class="calendar-grid"></div>
+                </div>
+            </div>
+
+            <!-- WIDOK: RAPORTY -->
+            <div id="reports-view" class="view-section">
+                <div class="card">
+                    <h2>Raporty</h2>
+                    <div class="filters">
+                         <select id="report-period">
+                             <option value="month">Ten miesiąc</option>
+                             <option value="year">Ten rok</option>
+                         </select>
+                    </div>
+                    <div id="report-content">
+                        <h3>Wydatki wg Kategorii</h3>
+                        <ul id="report-categories-list"></ul>
+                        <h3>Wpływy wg Źródła</h3>
+                        <ul id="report-incomes-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WIDOK: SZUKAJ -->
+            <div id="search-view" class="view-section">
+                <div class="card">
+                    <h2>Wyszukiwarka</h2>
+                    <input type="text" id="search-input" placeholder="Szukaj (opis, kategoria, tagi...)">
+                    <div class="table-responsive">
+                        <table id="search-results-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Opis</th>
+                                    <th>Kwota</th>
+                                    <th>Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="search-results-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WIDOK: USTAWIENIA (Kategorie, Zlecenia, Import/Eksport) -->
+            <div id="settings-view" class="view-section">
+
+                <!-- Zlecenia Stałe -->
+                <div class="card">
+                    <h2>Zlecenia Stałe</h2>
+                    <form id="add-recurring-form">
+                        <input type="text" id="recurring-name" placeholder="Nazwa" required>
+                        <input type="number" id="recurring-amount" placeholder="Kwota" step="0.01" required>
+                        <select id="recurring-currency"><option value="PLN">PLN</option></select>
+                        <input type="number" id="recurring-day" placeholder="Dzień (1-31)" min="1" max="31" required>
+                        <select id="recurring-type">
+                            <option value="expense">Wydatek</option>
+                            <option value="income">Wpływ</option>
+                        </select>
+                        <select id="recurring-account" required></select>
+                        <select id="recurring-category"></select>
+                        <button type="submit">Dodaj Zlecenie</button>
+                    </form>
+                    <ul id="recurring-list"></ul>
+                </div>
+
+                <!-- Kategorie -->
+                <div class="card">
+                    <h2>Kategorie</h2>
+                    <form id="add-category-form">
+                         <input type="text" id="category-name" placeholder="Nazwa kategorii" required>
+                         <select id="category-type">
+                             <option value="expense">Wydatek</option>
+                             <option value="income">Wpływ</option>
+                         </select>
+                         <button type="submit">Dodaj</button>
+                    </form>
+                    <ul id="categories-list"></ul>
+                </div>
+
+                <!-- Import / Eksport -->
+                <div class="card">
+                    <h2>Dane</h2>
+                    <button id="export-csv-btn">Eksportuj do CSV (Format Python)</button>
+                    <div style="margin-top: 10px;">
+                        <label>Import CSV (Format Python):</label>
+                        <input type="file" id="import-csv-input" accept=".csv">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => console.log('SW registered: ', registration))
+                    .catch(registrationError => console.log('SW registration failed: ', registrationError));
+            });
+        }
+    </script>
+    <script type="module" src="app.js"></script>
 </body>
 </html>
